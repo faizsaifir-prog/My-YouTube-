@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultDrop — Secure File Hosting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+<!-- ── Animated Background ── -->
+<div class="bg-layer">
+  <div class="bg-gradient"></div>
+  <canvas id="particles"></canvas>
+  <div class="grid-overlay"></div>
+</div>
+
+<!-- ── Header ── -->
+<header class="header">
+  <div class="logo">
+    <span class="logo-icon">⬡</span>
+    <span class="logo-text">Vault<em>Drop</em></span>
+  </div>
+  <nav class="nav-badges">
+    <span class="badge badge--green">● Live</span>
+    <span class="badge">SHA-256 Verified</span>
+    <span class="badge">E2E Encrypted</span>
+  </nav>
+</header>
+
+<!-- ── Main ── -->
+<main class="main" id="app">
+
+  <!-- Upload View -->
+  <section class="view" id="view-upload">
+    <div class="hero-text">
+      <h1>Secure File<br/><span class="glow-text">Vault Transfer</span></h1>
+      <p class="subtitle">Upload once. Share everywhere. Zero compromises.</p>
+    </div>
+
+    <!-- Drop Zone -->
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload file">
+      <div class="dropzone__inner">
+        <div class="dropzone__icon">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 44V20M32 20L22 30M32 20L42 30" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 48h32" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="dropzone__title">Drop file here</p>
+        <p class="dropzone__sub">or click to browse — up to 500 MB</p>
+        <div class="dropzone__types">
+          <span>HTML</span><span>ZIP</span><span>PDF</span><span>MP4</span><span>JSON</span><span>+more</span>
+        </div>
+      </div>
+      <input type="file" id="fileInput" hidden />
+    </div>
+
+    <!-- Security Bar -->
+    <div class="security-bar">
+      <div class="security-item">
+        <span class="sec-dot sec-dot--cyan"></span>
+        <span>End-to-End Encryption</span>
+      </div>
+      <div class="security-item">
+        <span class="sec-dot sec-dot--green"></span>
+        <span>Secure CDN Route</span>
+      </div>
+      <div class="security-item">
+        <span class="sec-dot sec-dot--purple"></span>
+        <span>Integrity Check</span>
+      </div>
+      <div class="security-item">
+        <span class="sec-dot sec-dot--cyan"></span>
+        <span>Zero-Log Policy</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Upload Progress View -->
+  <section class="view hidden" id="view-progress">
+    <div class="progress-card glass">
+      <div class="progress-header">
+        <div class="file-icon-wrap" id="prog-icon">📄</div>
+        <div>
+          <p class="prog-filename" id="prog-filename">file.zip</p>
+          <p class="prog-size" id="prog-size">0 KB</p>
+        </div>
+        <div class="prog-percent-wrap">
+          <span class="prog-percent" id="prog-percent">0%</span>
+        </div>
+      </div>
+
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+        <div class="progress-bar-glow" id="progress-glow"></div>
+      </div>
+
+      <div class="prog-stats">
+        <span id="prog-speed">0 KB/s</span>
+        <span id="prog-stage">Initializing...</span>
+        <span id="prog-eta">--</span>
+      </div>
+
+      <div class="security-checks" id="security-checks">
+        <div class="check-item" id="chk-encrypt"><span class="chk-icon">⟳</span> Encrypting package...</div>
+        <div class="check-item" id="chk-hash"><span class="chk-icon">⟳</span> Computing SHA-256...</div>
+        <div class="check-item" id="chk-cdn"><span class="chk-icon">⟳</span> Routing via Secure CDN...</div>
+        <div class="check-item" id="chk-verify"><span class="chk-icon">⟳</span> Verifying integrity...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download Card View -->
+  <section class="view hidden" id="view-download">
+    <div class="download-card glass">
+
+      <!-- Card Header -->
+      <div class="dl-header">
+        <div class="dl-icon-ring">
+          <span class="dl-file-icon" id="dl-file-icon">📄</span>
+        </div>
+        <div class="dl-badge-row">
+          <span class="dl-badge dl-badge--green">✓ SHA-256 Verified</span>
+          <span class="dl-badge dl-badge--blue">⚡ CDN Ready</span>
+          <span class="dl-badge dl-badge--purple">🔒 Encrypted</span>
+        </div>
+        <h2 class="dl-filename" id="dl-filename">filename.zip</h2>
+        <p class="dl-secure-id">Secure ID: <code id="dl-fileid">—</code></p>
+      </div>
+
+      <!-- File Meta Grid -->
+      <div class="meta-grid">
+        <div class="meta-cell">
+          <span class="meta-label">File Size</span>
+          <span class="meta-value" id="dl-size">—</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">File Type</span>
+          <span class="meta-value" id="dl-type">—</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">Uploaded</span>
+          <span class="meta-value" id="dl-date">—</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">Checksum</span>
+          <span class="meta-value meta-value--mono" id="dl-checksum">—</span>
+        </div>
+      </div>
+
+      <!-- Session Token -->
+      <div class="token-bar">
+        <span class="token-label">SESSION TOKEN</span>
+        <code class="token-value" id="dl-token">—</code>
+        <span class="token-status">● ACTIVE</span>
+      </div>
+
+      <!-- Share Link -->
+      <div class="share-row">
+        <div class="share-input-wrap">
+          <span class="share-lock">🔗</span>
+          <input type="text" class="share-input" id="share-link" readonly />
+        </div>
+        <button class="btn-copy" id="btn-copy" onclick="copyLink()">Copy</button>
+      </div>
+
+      <!-- Download Button -->
+      <button class="btn-download" id="btn-download" onclick="startDownload()">
+        <span class="btn-download__icon">↓</span>
+        <span class="btn-download__text">Download File</span>
+        <span class="btn-download__sub">Transfer Encryption Active</span>
+      </button>
+
+      <!-- Upload Another -->
+      <button class="btn-ghost" onclick="resetToUpload()">↑ Upload another file</button>
+    </div>
+  </section>
+
+  <!-- Download Prep View -->
+  <section class="view hidden" id="view-dlprog">
+    <div class="dlprog-card glass">
+      <div class="dlprog-icon">⬇</div>
+      <h3 class="dlprog-title">Preparing Secure Transfer</h3>
+      <div class="dlprog-stages" id="dlprog-stages">
+        <div class="stage" id="stage-0"><span class="stage-dot">◌</span> Initializing secure transfer...</div>
+        <div class="stage" id="stage-1"><span class="stage-dot">◌</span> Encrypting package...</div>
+        <div class="stage" id="stage-2"><span class="stage-dot">◌</span> Verifying integrity...</div>
+        <div class="stage" id="stage-3"><span class="stage-dot">◌</span> Routing through CDN...</div>
+        <div class="stage" id="stage-4"><span class="stage-dot">◌</span> Download ready ✓</div>
+      </div>
+      <div class="dlprog-bar-track">
+        <div class="dlprog-bar-fill" id="dlprog-fill"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── Toast Container ── -->
+<div class="toast-container" id="toasts"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
